@@ -3,8 +3,9 @@ setlocal EnableExtensions
 chcp 65001 >nul
 
 set "PS1_FILE=%TEMP%\count_vk_messages_%RANDOM%%RANDOM%.ps1"
-for /f "delims=:" %%A in ('findstr /n /c:"### POWERSHELL ###" "%~f0"') do set "PS_START=%%A"
-more +%PS_START% "%~f0" > "%PS1_FILE%"
+set "BAT_FILE=%~f0"
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$lines = [IO.File]::ReadAllLines($env:BAT_FILE, [Text.Encoding]::UTF8); $marker = [Array]::IndexOf($lines, '### POWERSHELL ###'); if ($marker -lt 0) { throw 'PowerShell block not found.' }; $utf8 = New-Object System.Text.UTF8Encoding $false; [IO.File]::WriteAllLines($env:PS1_FILE, $lines[($marker + 1)..($lines.Length - 1)], $utf8)"
+if errorlevel 1 exit /b %ERRORLEVEL%
 
 powershell -NoProfile -ExecutionPolicy Bypass -File "%PS1_FILE%" %*
 set "EXIT_CODE=%ERRORLEVEL%"
@@ -130,8 +131,8 @@ function Select-PeerId {
     Write-Host ""
     Write-Host "Можно ввести номер из списка или peer_id вручную."
     $answer = Read-Host "Ваш выбор"
-    $number = 0
-    if ([int]::TryParse($answer, [ref]$number)) {
+    $number = [int64]0
+    if ([int64]::TryParse($answer, [ref]$number)) {
         if ($number -ge 1 -and $number -le $items.Count) {
             return [int64]$items[$number - 1].conversation.peer.id
         }
