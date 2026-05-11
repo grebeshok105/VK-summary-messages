@@ -18,7 +18,7 @@ count_vk_messages.bat -PeerId 2000000001
 ```
 
 ```bat
-set VK_ACCESS_TOKEN=vk1.a...
+set VK_ACCESS_TOKEN=<ваш_token>
 count_vk_messages.bat -PeerId 2000000001
 ```
 
